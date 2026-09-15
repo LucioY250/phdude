@@ -74,6 +74,11 @@ async function status({ deps }) {
   return { text: lines.join('\n') + '\n', json: report };
 }
 
+async function metadata({ flags, deps }) {
+  const result = await manuscript.metadata(deps, flags);
+  return { text: 'Updated manuscript metadata\n', json: result };
+}
+
 async function submit({ positionals, flags, deps }) {
   const section = requireSection(positionals, 'submit');
   const result = await manuscript.submit(deps, {
@@ -105,7 +110,7 @@ async function reopen({ positionals, deps }) {
   return { text: `Reopened ${result.section.id} (${result.section.status})\n`, json: result };
 }
 
-const SUBS = { init, list, show, status, submit, approve, reopen };
+const SUBS = { init, list, show, status, metadata, submit, approve, reopen };
 
 export default async function manuscriptCommand(ctx) {
   const handler = SUBS[ctx.sub];

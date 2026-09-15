@@ -10,6 +10,7 @@ import { propose, approve as approveDecision } from '../../src/application/decid
 import * as manuscript from '../../src/application/manuscript.js';
 import { parseSectionFile, sectionHash } from '../../src/domain/manuscript.js';
 import { PhdudeError } from '../../src/domain/errors.js';
+import { assemble } from '../../src/domain/build.js';
 import { CURRENT_WORKSPACE_VERSION } from '../../src/domain/versioning.js';
 
 const SLOPPY = fileURLToPath(new URL('../fixtures/prose/en/slop.md', import.meta.url));
@@ -90,6 +91,43 @@ test('init records the author voice, and refuses a second manuscript', async () 
   await rejectsWith(manuscript.init(deps, { title: 'Another' }), 'POLICY', /already/);
   assert.equal((await deps.store.readEvents()).length, 1, 'the refusal records no event');
   assert.equal((await deps.store.readEvents())[0].summary, 'manuscript initialized (6 sections)');
+});
+
+test('metadata records typed publication front matter without changing sections', async () => {
+  const deps = await initialized();
+  const before = await deps.store.readManuscript();
+  const result = await manuscript.metadata(deps, {
+    affiliation: 'Universidad Peruana de Ciencias Aplicadas (UPC), Lima, Peru',
+    correspondingAuthor: 'Juan Fabritzzio Pescoran Angulo',
+    correspondingEmail: 'fabritzziopescoran@gmail.com',
+    indexTerms: ['Acoustic features', 'tool use'],
+  });
+  assert.equal(result.affiliation, 'Universidad Peruana de Ciencias Aplicadas (UPC), Lima, Peru');
+  assert.equal(
+    result.corresponding_author,
+    'Juan Fabritzzio Pescoran Angulo <fabritzziopescoran@gmail.com>',
+  );
+  assert.deepEqual(result.index_terms, ['Acoustic features', 'tool use']);
+  assert.deepEqual(result.sections, before.sections);
+  assert.equal((await deps.store.readEvents()).at(-1).summary, 'manuscript metadata updated');
+  const built = assemble(
+    { project: null, authors: [{ name: 'Juan Fabritzzio Pescoran Angulo' }] },
+    result,
+    [
+      {
+        id: 'abstract',
+        title: 'Abstract',
+        file: 'manuscript/abstract.md',
+        body: 'Plain abstract.',
+      },
+    ],
+    null,
+  ).metadata;
+  assert.match(
+    built.subtitle,
+    /UPC[\s\S]*Corresponding author:[\s\S]*fabritzziopescoran@gmail\.com/,
+  );
+  assert.equal(built.abstract, 'Plain abstract.\n\nIndex Terms—Acoustic features, tool use');
 });
 
 test('init rejects a voice that is not an author slug', async () => {

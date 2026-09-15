@@ -24,6 +24,14 @@
       ]
     },
     "target_profile": { "type": "string" },
+    "affiliation": { "type": "string", "minLength": 1 },
+    "corresponding_author": { "type": "string", "minLength": 1 },
+    "index_terms": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "date": { "type": "string", "format": "date-time" },
     "sections": {
       "type": "array",

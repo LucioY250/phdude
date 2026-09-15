@@ -231,8 +231,19 @@ function metadataFor({ project, authors }, manuscript, { abstract, date, include
     .filter(Boolean);
   if (names.length > 0) metadata.author = names;
 
+  const affiliation = manuscript?.affiliation;
+  const corresponding = manuscript?.corresponding_author;
+  if (affiliation || corresponding) {
+    metadata.subtitle = [affiliation, corresponding && `Corresponding author: ${corresponding}`]
+      .filter(Boolean)
+      .join('\n');
+  }
+
   if (date !== null) metadata.date = date;
-  if (abstract !== null) metadata.abstract = abstract;
+  if (abstract !== null) {
+    const terms = manuscript?.index_terms;
+    metadata.abstract = terms?.length ? `${abstract}\n\nIndex Terms—${terms.join(', ')}` : abstract;
+  }
   // A document built from prose nobody has approved says so on its own front page, or a draft
   // travels as if it were the finished thing.
   if (includeDrafts) metadata.draft = true;

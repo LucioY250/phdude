@@ -53,6 +53,42 @@ test('IEEE Access DOCX formatting creates a full-width frontmatter and two-colum
   );
 });
 
+test('IEEE Access DOCX formatting unwraps LibreOffice-corrupted hyperlinks', () => {
+  const document = [
+    '<w:document><w:body>',
+    '<w:p><w:r><w:t>Abstract</w:t></w:r></w:p>',
+    '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:hyperlink w:anchor="ref-example"><w:r><w:t>[1]</w:t></w:r></w:hyperlink></w:p>',
+    '<w:bookmarkStart w:id="7" w:name="ref-example"/>',
+    '<w:p><w:hyperlink r:id="rId9"><w:r><w:t>doi: 10.1000/example.</w:t></w:r></w:hyperlink></w:p>',
+    '<w:bookmarkEnd w:id="7"/>',
+    '<w:sectPr><w:pgSz w:w="11520" w:h="15660"/><w:pgMar w:left="740"/></w:sectPr>',
+    '</w:body></w:document>',
+  ].join('');
+  const formatted = ieeeAccessDocumentXml(document);
+  assert.match(formatted, /bookmarkStart[^>]*ref-example/);
+  assert.doesNotMatch(formatted, /w:anchor="ref-example"/);
+  assert.match(formatted, /<w:r><w:t>\[1\]<\/w:t><\/w:r>/);
+  assert.doesNotMatch(formatted, /<w:hyperlink\b/);
+  assert.match(formatted, /<w:r><w:t>doi: 10\.1000\/example\.<\/w:t><\/w:r>/);
+});
+
+test('IEEE Access DOCX formatting orders authors before affiliation and separates index terms', () => {
+  const document = [
+    '<w:document><w:body>',
+    '<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>Title</w:t></w:r></w:p>',
+    '<w:p><w:pPr><w:pStyle w:val="Subtitle"/></w:pPr><w:r><w:t>Affiliation</w:t></w:r></w:p>',
+    '<w:p><w:pPr><w:pStyle w:val="Author"/></w:pPr><w:r><w:t>Author One</w:t></w:r></w:p>',
+    '<w:p><w:pPr><w:pStyle w:val="Author"/></w:pPr><w:r><w:t>Author Two</w:t></w:r></w:p>',
+    '<w:p><w:pPr><w:pStyle w:val="Abstract"/></w:pPr><w:r><w:t>Abstract body.\n\nIndex Terms—one, two</w:t></w:r></w:p>',
+    '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Body</w:t></w:r></w:p>',
+    '<w:sectPr><w:pgSz w:w="11520" w:h="15660"/><w:pgMar w:left="740"/></w:sectPr>',
+    '</w:body></w:document>',
+  ].join('');
+  const formatted = ieeeAccessDocumentXml(document);
+  assert.match(formatted, /Author One[\s\S]*Author Two[\s\S]*Affiliation/);
+  assert.match(formatted, /Abstract body\.<\/w:t>[\s\S]*<\/w:p><w:p>[\s\S]*Index Terms—one, two/);
+});
+
 test('IEEE Access DOCX formatting sets inherited and explicit first-paragraph text to 10 pt', () => {
   const styles =
     '<w:styles><w:style w:styleId="Normal"><w:rPr><w:b/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style><w:style w:styleId="FirstParagraph"><w:basedOn w:val="Normal"/></w:style></w:styles>';

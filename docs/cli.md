@@ -1421,7 +1421,7 @@ An approved section is refused: reopen it first.
 **No detector scores, ever.** "Deslop" means clearer, more specific, better-evidenced prose. It
 does not mean evading a classifier, and PhDude has no number for that (PRD §30c).
 
-### `phdude manuscript init|list|show <s>|status|submit <s>|approve <s>|reopen <s>`
+### `phdude manuscript init|list|show <s>|status|metadata|submit <s>|approve <s>|reopen <s>`
 
 Stability: stable
 
@@ -1430,6 +1430,8 @@ phdude manuscript init [--title "…"] [--language en] [--voice <author-id>|cons
 phdude manuscript list
 phdude manuscript show <section>
 phdude manuscript status
+phdude manuscript metadata --affiliation "…" --corresponding-author "…" \
+  --corresponding-email "…" --index-terms "term one,term two"
 phdude manuscript submit <section> --file <draft.md> [--revision] [--allow-additions]
 phdude manuscript approve <section> --decision <DEC-id>
 phdude manuscript reopen <section>
@@ -1445,6 +1447,10 @@ file appears the first time a draft passes `submit`. `--title` defaults to the p
 `--language` to the project language. `--voice` takes an author profile id or `consensus` (the
 default), which is the project voice of PRD §30.2. A workspace holds one manuscript: `init`
 exits 3 rather than overwriting an existing one.
+
+`metadata` records optional publication front matter through the same manuscript event log:
+affiliation, corresponding author name and email, and comma-separated index terms. It changes no
+section prose or approval state. Builds render these fields with the title and abstract.
 
 `list` prints the sections in order; `status` adds the counts by status; `show <section>` prints
 the entry and the body of the section file. When the body on disk no longer hashes to the

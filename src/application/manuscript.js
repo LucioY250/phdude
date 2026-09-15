@@ -281,6 +281,43 @@ export async function status({ store }) {
   };
 }
 
+export async function metadata(
+  { store, clock, actor },
+  { affiliation, correspondingAuthor, correspondingEmail, indexTerms } = {},
+) {
+  assertUpToDate(await store.readProject());
+  const manuscript = await loadManuscript(store);
+  if (!affiliation || !correspondingAuthor || !correspondingEmail || !indexTerms?.length) {
+    throw new PhdudeError(
+      'USAGE',
+      'manuscript metadata needs affiliation, corresponding author, email and index terms',
+      'phdude manuscript metadata --affiliation "…" --corresponding-author "…" --corresponding-email "…" --index-terms "term,term"',
+    );
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correspondingEmail)) {
+    throw new PhdudeError(
+      'VALIDATION',
+      'invalid corresponding author email',
+      '--corresponding-email needs an email address',
+    );
+  }
+  const updated = {
+    ...manuscript,
+    affiliation: affiliation.trim(),
+    corresponding_author: `${correspondingAuthor.trim()} <${correspondingEmail.trim()}>`,
+    index_terms: [...new Set(indexTerms.map((term) => term.trim()).filter(Boolean))],
+  };
+  await store.writeManuscript(updated);
+  await store.appendEvent({
+    ts: clock(),
+    op: 'manuscript',
+    actor,
+    ids: [],
+    summary: 'manuscript metadata updated',
+  });
+  return updated;
+}
+
 /**
  * The one path prose takes into `manuscript/`: run every gate, and only if nothing blocks write
  * the section file, the manuscript entry, both reports and exactly one event. A block writes

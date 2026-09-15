@@ -39,6 +39,34 @@ function twoColumns(section) {
   return updated;
 }
 
+function unwrapHyperlinks(document) {
+  // LibreOffice 24.2 renders the end of Pandoc's OOXML hyperlinks as a literal `X` in PDF.
+  return document.replace(/<w:hyperlink\b[^>]*>([\s\S]*?)<\/w:hyperlink>/g, '$1');
+}
+
+function orderFrontMatter(document) {
+  const paragraph = (style) =>
+    `<w:p\\b(?=(?:(?!<\\/w:p>)[\\s\\S])*?<w:pStyle\\s+w:val="${style}"\\s*\\/>)[\\s\\S]*?<\\/w:p>`;
+  const subtitleThenAuthors = new RegExp(
+    `(${paragraph('Subtitle')})((?:\\s*${paragraph('Author')})+)`,
+  );
+  return document.replace(subtitleThenAuthors, '$2$1');
+}
+
+function splitIndexTerms(document) {
+  const abstract =
+    /<w:p\b(?=(?:(?!<\/w:p>)[\s\S])*?<w:pStyle\s+w:val="Abstract"\s*\/>)[\s\S]*?<\/w:p>/g;
+  return document.replace(abstract, (paragraph) => {
+    const match = /([\s\S]*?)\s+(Index Terms—[^<]*)(<\/w:t>[\s\S]*<\/w:p>)$/.exec(paragraph);
+    if (!match) return paragraph;
+    return (
+      `${match[1].replace(/\s+$/, '')}${match[3]}` +
+      `<w:p><w:pPr><w:pStyle w:val="Abstract"/></w:pPr>` +
+      `<w:r><w:t xml:space="preserve">${match[2]}</w:t></w:r></w:p>`
+    );
+  });
+}
+
 function sizeStyle(styles, id) {
   const pattern = new RegExp(`<w:style\\b(?=[^>]*w:styleId="${id}")[\\s\\S]*?</w:style>`);
   return styles.replace(pattern, (style) => {
@@ -77,6 +105,7 @@ function addRequiredStyles(styles) {
 }
 
 export function ieeeAccessDocumentXml(document) {
+  document = splitIndexTerms(orderFrontMatter(unwrapHyperlinks(document)));
   const sections = [...document.matchAll(/<w:sectPr\b[\s\S]*?<\/w:sectPr>/g)];
   if (sections.length === 0) fail('rendered document has no section properties');
   const last = sections.at(-1);
