@@ -1,0 +1,52 @@
+src/adapters/render/ieee-access-docx.js
+  s_81bf62597beb77::t_254df57daaa5f9 45-46
+  s_81bf62597beb77::t_8a648de0aa57fd 42-44
+  s_81bf62597beb77::t_3ac58b735012ed 47-54,58-59,61-66
+  s_81bf62597beb77::t_8e65e29ca95c04 55-57,60
+  s_81bf62597beb77::t_5a97fa9dc6e822 67-69,108
+tests/unit/adapters/render.test.js
+  s_81bf62597beb77::t_64ed89f438d5fc 60,62,69-70
+  s_81bf62597beb77::t_3ac58b735012ed 75-91
+  s_81bf62597beb77::t_8a648de0aa57fd 56,68,71-72
+  s_81bf62597beb77::t_254df57daaa5f9 57-59,61,63-67,73-74
+src/adapters/cli/args.js
+  s_81bf62597beb77::t_8f2b852efe7cbb 83-86,372-375
+src/domain/build.js
+  s_81bf62597beb77::t_8f2b852efe7cbb 234-238,240-241,243-246
+  s_81bf62597beb77::t_b814c5eb1f07b1 239
+tests/integration/manuscript.test.js
+  s_81bf62597beb77::t_34b3bae053b18a 13,113-120
+  s_81bf62597beb77::t_b814c5eb1f07b1 106-109,129
+  s_81bf62597beb77::t_8f2b852efe7cbb 96-105,110-112,121-122,131
+  s_81bf62597beb77::t_71723b96ec7c37 123-128,130,132
+src/adapters/cli/commands/help.js
+  s_81bf62597beb77::t_ddea833dec007d 70-72
+schemas/manuscript.json
+  s_81bf62597beb77::t_8f2b852efe7cbb 27,29-34
+  s_81bf62597beb77::t_89fdf748462c01 28
+docs/cli.md
+  s_81bf62597beb77::t_ddea833dec007d 1424,1433-1434,1451-1453
+  s_81bf62597beb77::t_1eb28e3334551f 1454
+src/adapters/cli/commands/manuscript.js
+  s_81bf62597beb77::t_8f2b852efe7cbb 77-81,113
+src/application/manuscript.js
+  s_81bf62597beb77::t_b814c5eb1f07b1 303
+  s_81bf62597beb77::t_8f2b852efe7cbb 284-302,304-316
+  s_81bf62597beb77::t_acf5244103484c 317-320
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "96f3dfdf4383b62e906476e80f4715ec5dbd63f0",
+  "prompts": {},
+  "sessions": {
+    "s_81bf62597beb77": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a09634-16f5-7683-8dee-23f8ff5526b5",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "Lucio <lucioyen1@gmail.com>"
+    }
+  }
+}
